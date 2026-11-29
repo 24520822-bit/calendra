@@ -1,8 +1,37 @@
+# Dependencies
 node_modules/
+
+# Build outputs
 dist/
+build/
 coverage/
+*.tsbuildinfo
+
+# Environment variables
 .env
 .env.*
 !.env.example
+
+# Logs
+logs/
 *.log
+npm-debug.log*
+
+# Cache
+.cache/
+.vite/
+.eslintcache
+
+# Editor settings
+.vscode/
+.idea/
+
+# Operating system files
 .DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary backups
+client_backup*/
+server_backup*/
+*.bak
