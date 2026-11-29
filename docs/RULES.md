@@ -1,0 +1,10 @@
+# Development Rules v1.0.0
+- Read SPEC and OpenAPI before coding; ask before changes to stack/scope/contracts. KISS, DRY, YAGNI; no unnecessary dependencies, unrelated edits or fake completion.
+- Separate client/server. Frontend Page -> Component/Hook -> API service; backend Route -> Middleware -> Controller -> Service -> Prisma. No direct DB access from client or routes; business logic in services.
+- Strict TypeScript; no any or suppressed errors. PascalCase components/pages/types, camelCase functions/hooks, feature.service.ts and feature.model.ts files, UPPER_SNAKE_CASE constants/env, snake_case DB, plural lowercase API resources (staff is collective).
+- Client folders: assets, components/{ui,common,customers,staff,appointments}, models, pages, layouts, services, hooks, contexts, routes, schemas, utils, constants, lib. Preserve App.tsx, App.css, index.css, main.tsx.
+- Server folders: config, controllers, services, routes, middlewares, schemas, models, constants, utils; app.ts separate from server.ts; prisma migrations and seed; tests.
+- Axios only in API services; TanStack Query server state; Context auth; RHF/Zod forms; invalidate cache after mutations. Loading/error/empty states, pending submit disabled, confirmation for destructive actions, accessible labels and keyboard interaction, responsive layout, consistent status text/colors.
+- Validate all inputs server-side, centralized errors, HTTP status codes, no stack traces or database details. Atomic conflict protection; test concurrent writes. UTC storage, Vietnam display. Restrict FK deletes; never erase appointment history.
+- No committed .env/secrets; provide .env.example; validate env; HTTPS, allowlisted CORS, body limits, login rate limiting, verify tokens; no sensitive logs. Public demo synthetic data only.
+- Conventional commits; feature branches optional; main must build. Update docs with contract changes. Run relevant tests, lint, typecheck and production build before marking done; report failures honestly.

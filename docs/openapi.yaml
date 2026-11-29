@@ -1,0 +1,1045 @@
+openapi: 3.0.3
+info:
+  title: Calendra API
+  version: 1.0.0
+servers:
+- url: /api/v1
+security:
+- bearerAuth: []
+paths:
+  /auth/login:
+    post:
+      summary: Demo login
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: object
+                    properties:
+                      user: &id004
+                        type: object
+                        properties:
+                          id: &id005
+                            type: integer
+                            minimum: 1
+                          name: &id003
+                            type: string
+                            minLength: 2
+                            maxLength: 100
+                        required:
+                        - id
+                        - name
+                      token: &id001
+                        type: string
+                    required:
+                    - user
+                    - token
+                  message: *id001
+                required:
+                - success
+                - data
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema: &id002
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - false
+                  error:
+                    type: object
+                    properties:
+                      code: *id001
+                      message: *id001
+                    required:
+                    - code
+                    - message
+                required:
+                - success
+                - error
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: *id002
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema: *id002
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema: *id002
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema: *id002
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: *id003
+              required:
+              - name
+  /auth/me:
+    get:
+      summary: Current user
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data: *id004
+                  message: *id001
+                required:
+                - success
+                - data
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema: *id002
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: *id002
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema: *id002
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema: *id002
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema: *id002
+  /customers:
+    get:
+      summary: Search customers
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: array
+                    items: &id006
+                      type: object
+                      properties:
+                        id: *id005
+                        name: *id003
+                        phone: &id007
+                          type: string
+                          pattern: ^[0-9]{8,15}$
+                        note: &id008
+                          type: string
+                          nullable: true
+                          maxLength: 1000
+                      required:
+                      - id
+                      - name
+                      - phone
+                  message: *id001
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+                      totalPages:
+                        type: integer
+                    required:
+                    - page
+                    - limit
+                    - total
+                    - totalPages
+                required:
+                - success
+                - data
+                - meta
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema: *id002
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: *id002
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema: *id002
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema: *id002
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema: *id002
+      parameters:
+      - name: keyword
+        in: query
+        schema: *id001
+      - name: page
+        in: query
+        schema: *id005
+      - name: limit
+        in: query
+        schema: *id005
+    post:
+      summary: Create customer
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data: *id006
+                  message: *id001
+                required:
+                - success
+                - data
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema: *id002
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: *id002
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema: *id002
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema: *id002
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema: *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: &id009
+              type: object
+              properties:
+                name: *id003
+                phone: *id007
+                note: *id008
+              required:
+              - name
+              - phone
+  /customers/{id}:
+    get:
+      summary: Customer detail
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data: *id006
+                  message: *id001
+                required:
+                - success
+                - data
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema: *id002
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: *id002
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema: *id002
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema: *id002
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema: *id002
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id005
+    put:
+      summary: Update customer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data: *id006
+                  message: *id001
+                required:
+                - success
+                - data
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema: *id002
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: *id002
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema: *id002
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema: *id002
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema: *id002
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id005
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: *id009
+    delete:
+      summary: Delete customer without history
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: object
+                    properties:
+                      id: *id005
+                    required: &id016 []
+                  message: *id001
+                required:
+                - success
+                - data
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema: *id002
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: *id002
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema: *id002
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema: *id002
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema: *id002
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id005
+  /customers/{id}/appointments:
+    get:
+      summary: Customer history
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: array
+                    items: &id012
+                      type: object
+                      properties:
+                        id: *id005
+                        customerId: *id005
+                        staffId: *id005
+                        title: &id014
+                          type: string
+                          minLength: 2
+                          maxLength: 150
+                        startTime: &id010
+                          type: string
+                          format: date-time
+                        endTime: *id010
+                        note: *id008
+                        status: &id013
+                          type: string
+                          enum:
+                          - pending
+                          - confirmed
+                          - completed
+                          - cancelled
+                      required:
+                      - id
+                      - customerId
+                      - staffId
+                      - title
+                      - startTime
+                      - endTime
+                  message: *id001
+                required:
+                - success
+                - data
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema: *id002
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: *id002
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema: *id002
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema: *id002
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema: *id002
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id005
+  /staff:
+    get:
+      summary: List staff
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: array
+                    items: &id011
+                      type: object
+                      properties:
+                        id: *id005
+                        name: *id003
+                        phone: *id007
+                      required:
+                      - id
+                      - name
+                      - phone
+                  message: *id001
+                required:
+                - success
+                - data
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema: *id002
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: *id002
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema: *id002
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema: *id002
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema: *id002
+    post:
+      summary: Create staff
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data: *id011
+                  message: *id001
+                required:
+                - success
+                - data
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema: *id002
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: *id002
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema: *id002
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema: *id002
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema: *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: *id003
+                phone: *id007
+              required:
+              - name
+              - phone
+  /appointments:
+    get:
+      summary: List overlapping appointments in date range
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: array
+                    items: *id012
+                  message: *id001
+                required:
+                - success
+                - data
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema: *id002
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: *id002
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema: *id002
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema: *id002
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema: *id002
+      parameters:
+      - name: date
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: from
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: staffId
+        in: query
+        schema: *id005
+      - name: status
+        in: query
+        schema: *id013
+    post:
+      summary: Create appointment
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data: *id012
+                  message: *id001
+                required:
+                - success
+                - data
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema: *id002
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: *id002
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema: *id002
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema: *id002
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema: *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: &id015
+              type: object
+              properties:
+                customerId: *id005
+                staffId: *id005
+                title: *id014
+                startTime: *id010
+                endTime: *id010
+                note: *id008
+              required:
+              - customerId
+              - staffId
+              - title
+              - startTime
+              - endTime
+  /appointments/{id}:
+    get:
+      summary: Appointment detail
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data: *id012
+                  message: *id001
+                required:
+                - success
+                - data
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema: *id002
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: *id002
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema: *id002
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema: *id002
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema: *id002
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id005
+    put:
+      summary: Update appointment
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data: *id012
+                  message: *id001
+                required:
+                - success
+                - data
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema: *id002
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: *id002
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema: *id002
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema: *id002
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema: *id002
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id005
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: *id015
+    delete:
+      summary: Cancel appointment without deleting history
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data: *id012
+                  message: *id001
+                required:
+                - success
+                - data
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema: *id002
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: *id002
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema: *id002
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema: *id002
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema: *id002
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id005
+  /appointments/{id}/status:
+    patch:
+      summary: Transition status
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data: *id012
+                  message: *id001
+                required:
+                - success
+                - data
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema: *id002
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: *id002
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema: *id002
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema: *id002
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema: *id002
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id005
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: *id013
+              required:
+              - status
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                    - true
+                  data:
+                    type: object
+                    properties:
+                      status: *id001
+                    required: *id016
+                  message: *id001
+                required:
+                - success
+                - data
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema: *id002
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: *id002
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema: *id002
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema: *id002
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema: *id002
+      security: []
+    servers:
+    - url: /
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

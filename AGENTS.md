@@ -1,0 +1,2 @@
+# Calendra agent instructions
+Read docs/SPEC.md, docs/RULES.md, docs/TASKS.md and docs/openapi.yaml before implementing. Follow approved stack and folder architecture. Implement smallest complete task, inspect existing code first, preserve unrelated files, ask before changing contracts or scope. Never bypass validation, tests or concurrency protection. Run tests/typecheck/lint/build as applicable and report actual results and blockers. Update docs when behavior changes. Name-only login is demo-only; synthetic data only. Do not mark incomplete work done.
