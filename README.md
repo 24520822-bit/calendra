@@ -64,7 +64,14 @@ with a simple and reliable web application.
 
 Under development.
 
-Current phase: Day 1 - Project Foundation.
+Day 4 includes demo sign-in, customer management, and staff management.
+The Calendar and Appointments screens are reserved for the Day 5 scheduling interface.
+
+To open the demo locally, run the API with PostgreSQL and start the client
+with `npm run dev` in `client`. The client connects to
+`http://localhost:3000` by default. Set `VITE_SERVER_URL` in `client/.env`
+if the API runs elsewhere. Use the name `Admin` after running the server
+seed against your local demo database.
 
 ## Security Note
 
