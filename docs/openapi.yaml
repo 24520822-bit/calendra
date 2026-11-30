@@ -643,6 +643,10 @@ paths:
   /appointments:
     get:
       summary: List overlapping appointments in date range
+      description: >
+        Use date for a single Asia/Ho_Chi_Minh business day, or use from
+        (inclusive) and/or to (exclusive) for range boundaries at local
+        midnight. Results include appointments that overlap the interval.
       responses:
         '200':
           description: Success
@@ -711,6 +715,10 @@ paths:
         schema: *id013
     post:
       summary: Create appointment
+      description: >
+        Accepts timestamps with an explicit offset and returns UTC timestamps.
+        New appointments are pending. Overlapping bookings for the same staff
+        member return HTTP 409 with APPOINTMENT_CONFLICT.
       responses:
         '201':
           description: Success
@@ -824,6 +832,9 @@ paths:
         schema: *id005
     put:
       summary: Update appointment
+      description: >
+        Updates pending or confirmed appointments. Overlapping bookings for
+        the same staff member return HTTP 409 with APPOINTMENT_CONFLICT.
       responses:
         '200':
           description: Success
@@ -878,6 +889,7 @@ paths:
             schema: *id015
     delete:
       summary: Cancel appointment without deleting history
+      description: Cancels a pending or confirmed appointment and releases its time slot.
       responses:
         '200':
           description: Success
@@ -928,6 +940,10 @@ paths:
   /appointments/{id}/status:
     patch:
       summary: Transition status
+      description: >
+        Pending appointments may be confirmed or cancelled. Confirmed
+        appointments may be cancelled or completed once their start time is
+        reached. Invalid transitions return HTTP 409.
       responses:
         '200':
           description: Success
