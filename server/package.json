@@ -21,7 +21,7 @@
     "db:validate": "prisma validate",
     "postinstall": "prisma generate",
     "db:test:deploy": "node --env-file=.env.test node_modules/prisma/build/index.js migrate deploy",
-    "test:db": "node --env-file=.env.test node_modules/vitest/vitest.mjs run tests/database.test.ts tests/core-api.test.ts"
+    "test:db": "node --env-file=.env.test node_modules/vitest/vitest.mjs run tests/database.test.ts tests/core-api.test.ts tests/appointment-api.test.ts"
   },
   "keywords": [],
   "type": "commonjs",
