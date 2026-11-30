@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 
 import { prisma } from "../config/prisma";
+import { appointmentSelect } from "../models/appointment.model";
 import { phoneSeparators } from "../schemas/contact.schema";
 import type { CustomerInput, CustomerQuery } from "../schemas/customer.schema";
 import { AppError } from "../utils/app-error";
@@ -11,17 +12,6 @@ const customerSelect = {
   phone: true,
   note: true,
 } as const;
-const appointmentSelect = {
-  id: true,
-  customerId: true,
-  staffId: true,
-  title: true,
-  startTime: true,
-  endTime: true,
-  status: true,
-  note: true,
-} as const;
-
 function customerNotFound() {
   return new AppError(404, "CUSTOMER_NOT_FOUND", "Customer does not exist");
 }
