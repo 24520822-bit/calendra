@@ -11,6 +11,15 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
 
   CLIENT_URL: z.string().url().default("http://localhost:5173"),
+
+  DATABASE_URL: z
+    .string()
+    .url()
+    .refine(
+      (value) =>
+        value.startsWith("postgresql://") || value.startsWith("postgres://"),
+      "DATABASE_URL must be a PostgreSQL connection URL",
+    ),
 });
 
 const result = envSchema.safeParse(process.env);
