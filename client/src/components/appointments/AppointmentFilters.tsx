@@ -28,9 +28,12 @@ export default function AppointmentFilters({
           className="h-10 min-w-0"
           id="schedule-date"
           type="date"
+          min="0001-01-01"
+          max="9999-12-31"
           value={date}
           onChange={(event) => {
-            if (event.target.value) onDate(event.target.value);
+            const { value, validity } = event.currentTarget;
+            if (value && validity.valid) onDate(value);
           }}
         />
       </div>
