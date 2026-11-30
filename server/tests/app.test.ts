@@ -1,8 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import request from "supertest";
 
 import app from "../src/app";
+
+vi.hoisted(() => {
+  vi.stubEnv("DATABASE_URL", "postgresql://localhost/calendra_test");
+  vi.stubEnv("JWT_SECRET", "test-only-secret-for-app-tests-12345");
+});
 
 describe("Calendra API", () => {
   describe("GET /health", () => {
