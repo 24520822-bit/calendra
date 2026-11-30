@@ -3,6 +3,8 @@ import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 
+import CustomerAppointmentHistory from "@/components/appointments/CustomerAppointmentHistory";
+
 import ContactAvatar from "@/components/common/ContactAvatar";
 import ContactDialog from "@/components/common/ContactDialog";
 import DirectoryHeader from "@/components/common/DirectoryHeader";
@@ -145,6 +147,7 @@ function CustomerDetails({ id }: { id: number }) {
           </div>
         </dl>
       </section>
+      <CustomerAppointmentHistory customerId={id} />
       {dialog === "edit" && (
         <ContactDialog
           title="Edit customer"

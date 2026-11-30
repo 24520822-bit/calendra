@@ -17,10 +17,11 @@ export function useCustomers(keyword: string, page: number) {
   });
 }
 
-export function useCustomer(id: number) {
+export function useCustomer(id: number, enabled = true) {
   return useQuery({
     queryKey: QUERY_KEYS.customer(id),
     queryFn: ({ signal }) => getCustomer(id, signal),
+    enabled,
   });
 }
 

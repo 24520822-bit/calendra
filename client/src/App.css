@@ -1,3 +1,34 @@
 #root {
   min-height: 100vh;
 }
+
+.schedule-select {
+  width: 100%;
+  min-width: 0;
+  height: 2.5rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: white;
+  color: var(--foreground);
+  font-size: 0.875rem;
+}
+
+.schedule-select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.schedule-select[aria-invalid="true"] {
+  border-color: var(--destructive);
+}
+
+.schedule-month .schedule-day-selected {
+  background-color: #eef2ff;
+}
+
+@media (max-width: 639px) {
+  .schedule-month {
+    font-size: 0.75rem;
+  }
+}

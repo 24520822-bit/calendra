@@ -64,8 +64,9 @@ with a simple and reliable web application.
 
 Under development.
 
-Day 4 includes demo sign-in, customer management, and staff management.
-The Calendar and Appointments screens are reserved for the Day 5 scheduling interface.
+Day 5 includes the monthly calendar, daily appointment list, appointment
+management, and customer appointment history. The scheduling screens display
+Vietnam local time and support filters by staff and status.
 
 To open the demo locally, run the API with PostgreSQL and start the client
 with `npm run dev` in `client`. The client connects to
