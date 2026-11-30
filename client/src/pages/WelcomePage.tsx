@@ -1,6 +1,7 @@
-import { CalendarDays, CheckCircle2 } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import ConnectionStatus from "@/components/common/ConnectionStatus";
 
 import {
   APP_NAME,
@@ -22,10 +23,8 @@ export default function WelcomePage() {
 
         <p className="mt-3 text-slate-500">{APP_DESCRIPTION}</p>
 
-        <div className="mt-8 flex items-center justify-center gap-2 rounded-lg bg-emerald-50 p-4 text-sm text-emerald-700">
-          <CheckCircle2 className="size-5" />
-
-          <span>Frontend initialized successfully.</span>
+        <div className="mt-8">
+          <ConnectionStatus />
         </div>
 
         <Button className="mt-6 w-full" disabled>
