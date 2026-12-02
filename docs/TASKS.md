@@ -29,3 +29,19 @@
 - [x] Validate new customer and staff names and phone numbers consistently in forms and API requests.
 - [x] Seed `Khoa` and restrict customer and staff deletion to `Admin`. Preserve all appointment history, including cancelled appointments.
 - [x] Update OpenAPI. Verify permissions, validation, build, lint and appointment selection before marking complete.
+
+## Cloud release plan
+
+- [x] Approve the hosting providers and `production` release branch.
+- [x] Create `production` from the approved `main` revision and add hosted
+  build and startup configuration.
+- [x] Run typechecks, builds, lint and database/API tests before publishing
+  the branch.
+- [ ] Prepare a dedicated Neon Free database. Verify TLS, `btree_gist`, the
+  existing migration and the `Admin` and `Khoa` demo accounts.
+- [ ] Connect Render and Vercel to `production`. Configure secrets and HTTPS
+  URLs in the provider dashboards. Use provider-issued subdomains.
+- [ ] Verify deep links, the API health check and online Swagger. Run UC01–UC03,
+  including access from a physical phone on a different network.
+- [ ] Record verified URLs, the deployed commit and test evidence for the
+  course report.

@@ -119,9 +119,22 @@ after all MVP requirements are completed.
 
 ### 3.6. Deployment
 
-- Frontend: Vercel.
-- Backend: Railway or Render.
-- Database: Managed PostgreSQL.
+Approved coursework release plan.
+
+- Release branch: `production`, created from the approved revision on
+  `main`. Connect cloud deployments to `production` and keep normal
+  development on `main`.
+- Frontend: Vercel Hobby, using the provider-assigned `*.vercel.app` URL.
+- Backend: Render Free Web Service, using its `*.onrender.com` HTTPS URL.
+- Database: a dedicated Neon Free PostgreSQL database with TLS and
+  `btree_gist` support. Apply the existing Prisma migration and seed only
+  synthetic data for the hosted demo.
+- Keep the database connection string and JWT secret in the backend
+  hosting settings. Configure the frontend API URL and the backend's
+  allowed frontend origin with the issued HTTPS URLs.
+- The hosted build is a coursework demo. Name-only login remains the
+  demo authentication method. A first API request after idle time can
+  take longer while the service starts.
 
 ## 4. Functional Requirements
 
@@ -600,6 +613,9 @@ Unknown routes display a 404 page.
 - AC-28: Swagger UI is accessible online.
 - AC-29: Deployed frontend communicates with
   the deployed backend and database.
+- AC-30: The hosted demo opens on a physical phone outside the development
+  machine's network. Both demo accounts can log in, and the three
+  acceptance scenarios pass against the hosted services.
 
 ## 11. Project Deliverables
 
