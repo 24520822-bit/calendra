@@ -2,6 +2,45 @@
 
 > Every appointment, perfectly in place.
 
+## Run locally with Docker
+
+On Windows, start Docker Desktop with Linux containers and open CMD at the
+repository root. Docker installs the application dependencies and starts
+PostgreSQL for you.
+
+```cmd
+if not exist .env.docker copy .env.docker.example .env.docker
+notepad .env.docker
+```
+
+Set a random `POSTGRES_PASSWORD` and a separate random `JWT_SECRET` of at least
+32 characters. For example, run this in CMD twice to generate two hex values:
+
+```cmd
+powershell -NoProfile -Command "$bytes = New-Object byte[] 32; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes); [BitConverter]::ToString($bytes).Replace('-','').ToLowerInvariant()"
+```
+
+Save the file, then run:
+
+```cmd
+docker compose --env-file .env.docker up --build -d --wait
+```
+
+Open [Calendra](http://localhost:8080) and sign in as `Admin`. The API applies
+migrations and seeds synthetic data on startup. [Health](http://localhost:8080/health)
+and [Swagger](http://localhost:8080/api-docs/) are served through the same port.
+If port 8080 is occupied, set `WEB_PORT` in `.env.docker` and open that port instead.
+
+```cmd
+docker compose --env-file .env.docker ps
+docker compose --env-file .env.docker logs api
+docker compose --env-file .env.docker down
+```
+
+The PostgreSQL volume persists after `down`. Keep the database password
+consistent with the one used to initialize the volume. This setup is for a
+local demo with synthetic data and publishes the web port on loopback only.
+
 Calendra is a web-based platform for managing business
 appointments and client relationships.
 
