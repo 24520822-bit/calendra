@@ -1,6 +1,7 @@
 import type { RequestHandler } from "express";
 
 import {
+  createCustomerSchema,
   customerIdSchema,
   customerQuerySchema,
   customerSchema,
@@ -17,7 +18,7 @@ export const listCustomers: RequestHandler = async (req, res) => {
 
 export const createCustomer: RequestHandler = async (req, res) => {
   const customer = await customers.createCustomer(
-    customerSchema.parse(req.body),
+    createCustomerSchema.parse(req.body),
   );
   res.status(201).json(successResponse(customer));
 };

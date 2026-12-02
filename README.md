@@ -29,6 +29,8 @@ docker compose --env-file .env.docker up --build -d --wait
 Open [Calendra](http://localhost:8080) and sign in as `Admin`. The API applies
 migrations and seeds synthetic data on startup. [Health](http://localhost:8080/health)
 and [Swagger](http://localhost:8080/api-docs/) are served through the same port.
+Sign in as `Khoa` to try the staff-user view. Only `Admin` can delete customers
+and staff members without appointment history.
 If port 8080 is occupied, set `WEB_PORT` in `.env.docker` and open that port instead.
 
 ```cmd

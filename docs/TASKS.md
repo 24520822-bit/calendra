@@ -22,3 +22,10 @@
 - [ ] Acceptance tests, responsive UI, deploy FE/BE/DB, online Swagger
 ## Day 7 — Submission
 - [ ] 15 slides, 5-page Word document with script, practice demo
+
+## Approved UX and permissions update
+
+- [x] Replace both appointment contact selectors with searchable comboboxes. Show names and masked phone numbers and verify keyboard and mobile interaction.
+- [x] Validate new customer and staff names and phone numbers consistently in forms and API requests.
+- [x] Seed `Khoa` and restrict customer and staff deletion to `Admin`. Preserve all appointment history, including cancelled appointments.
+- [x] Update OpenAPI. Verify permissions, validation, build, lint and appointment selection before marking complete.

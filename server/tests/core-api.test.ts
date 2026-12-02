@@ -7,10 +7,12 @@ import app from "../src/app";
 import { env } from "../src/config/env";
 import { prisma } from "../src/config/prisma";
 
-const name = `Test ${randomUUID()}`;
+const name = `Test ${randomUUID().replaceAll("-", "")}`;
 const api = request(app);
 let userId: number;
 let token: string;
+let adminToken: string;
+let createdAdminId: number | undefined;
 
 beforeAll(async () => {
   if (new URL(env.DATABASE_URL).pathname !== "/calendra_test") {
@@ -28,6 +30,14 @@ beforeAll(async () => {
     data: { user: { id: userId, name }, token: expect.any(String) },
   });
   token = response.body.data.token;
+  if (!(await prisma.user.findUnique({ where: { name: "Admin" } }))) {
+    createdAdminId = (await prisma.user.create({ data: { name: "Admin" } })).id;
+  }
+  const admin = await api
+    .post("/api/v1/auth/login")
+    .send({ name: "Admin" })
+    .expect(200);
+  adminToken = admin.body.data.token;
 });
 
 afterAll(async () => {
@@ -41,6 +51,9 @@ afterAll(async () => {
       ]);
     }
   } finally {
+    if (createdAdminId !== undefined) {
+      await prisma.user.delete({ where: { id: createdAdminId } });
+    }
     await prisma.$disconnect();
   }
 });
@@ -92,7 +105,7 @@ describe("Customers and staff", () => {
     const created = await api
       .post(root)
       .auth(token, { type: "bearer" })
-      .send({ name, phone: "+00 (000) 00-123", note: "Demo note" })
+      .send({ name, phone: "0000000123", note: "Demo note" })
       .expect(201);
     const customer = {
       id: created.body.data.id,
@@ -119,9 +132,10 @@ describe("Customers and staff", () => {
       .get(`${path}/appointments`)
       .auth(token, { type: "bearer" })
       .expect(200, { success: true, data: [] });
+    await api.delete(path).auth(token, { type: "bearer" }).expect(403);
     await api
       .delete(path)
-      .auth(token, { type: "bearer" })
+      .auth(adminToken, { type: "bearer" })
       .expect(200, { success: true, data: { id: customer.id } });
     await api.get(path).auth(token, { type: "bearer" }).expect(404);
     await api
@@ -133,7 +147,7 @@ describe("Customers and staff", () => {
       .auth(token, { type: "bearer" })
       .send({ name, phone: customer.phone })
       .expect(404);
-    await api.delete(path).auth(token, { type: "bearer" }).expect(404);
+    await api.delete(path).auth(adminToken, { type: "bearer" }).expect(404);
   });
 
   it("searches case-insensitively by name or normalized phone and paginates", async () => {
@@ -202,9 +216,14 @@ describe("Customers and staff", () => {
     const path = `/api/v1/customers/${customer.id}`;
     const conflict = await api
       .delete(path)
-      .auth(token, { type: "bearer" })
+      .auth(adminToken, { type: "bearer" })
       .expect(409);
     expect(conflict.body.error.code).toBe("CUSTOMER_HAS_APPOINTMENTS");
+    const staffConflict = await api
+      .delete(`/api/v1/staff/${staff.id}`)
+      .auth(adminToken, { type: "bearer" })
+      .expect(409);
+    expect(staffConflict.body.error.code).toBe("STAFF_HAS_APPOINTMENTS");
     await api
       .get(`${path}/appointments`)
       .auth(token, { type: "bearer" })
@@ -226,6 +245,18 @@ describe("Customers and staff", () => {
   });
 
   it("rejects invalid contact data, IDs and pagination", async () => {
+    for (const path of ["/api/v1/customers", "/api/v1/staff"]) {
+      await api
+        .post(path)
+        .auth(token, { type: "bearer" })
+        .send({ name: "Nguyễn @ An", phone: "0123456789" })
+        .expect(400);
+      await api
+        .post(path)
+        .auth(token, { type: "bearer" })
+        .send({ name, phone: "0123-456789" })
+        .expect(400);
+    }
     await api
       .post("/api/v1/customers")
       .auth(token, { type: "bearer" })
@@ -249,4 +280,21 @@ describe("Customers and staff", () => {
       .auth(token, { type: "bearer" })
       .expect(400);
   });
+});
+
+it("allows only Admin to delete staff without history", async () => {
+  const record = await prisma.staff.create({
+    data: { name, phone: "0000000991" },
+  });
+  const path = `/api/v1/staff/${record.id}`;
+  await api.delete(path).expect(401);
+  await api.delete(path).auth(token, { type: "bearer" }).expect(403);
+  await api
+    .delete(path)
+    .auth(adminToken, { type: "bearer" })
+    .expect(200, {
+      success: true,
+      data: { id: record.id },
+    });
+  await api.delete(path).auth(adminToken, { type: "bearer" }).expect(404);
 });

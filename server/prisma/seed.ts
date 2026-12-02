@@ -16,15 +16,9 @@ async function main() {
   console.log("Starting database seed...");
 
   const result = await prisma.$transaction(async (tx) => {
-    await tx.user.upsert({
-      where: {
-        name: "Admin",
-      },
-      update: {},
-      create: {
-        name: "Admin",
-      },
-    });
+    for (const name of ["Admin", "Khoa"]) {
+      await tx.user.upsert({ where: { name }, update: {}, create: { name } });
+    }
 
     const existingCustomer = await tx.customer.findFirst({
       where: {

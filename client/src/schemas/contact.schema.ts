@@ -19,3 +19,11 @@ export const contactFormSchema = z.object({
     ),
   note: z.string().max(1000, "Use 1,000 characters or fewer.").optional(),
 });
+
+export const createContactFormSchema = contactFormSchema.extend({
+  name: nameSchema.regex(
+    /^[\p{L}\p{M}\p{Nd} ]+$/u,
+    "Use only letters, digits and spaces.",
+  ),
+  phone: z.string().regex(/^[0-9]{8,15}$/, "Use 8 to 15 digits only."),
+});

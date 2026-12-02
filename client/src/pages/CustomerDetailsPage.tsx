@@ -4,6 +4,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 
 import CustomerAppointmentHistory from "@/components/appointments/CustomerAppointmentHistory";
+import { DEMO_ADMIN_NAME } from "@/constants/app.constants";
+import { useAuth } from "@/contexts/auth.context";
 
 import ContactAvatar from "@/components/common/ContactAvatar";
 import ContactDialog from "@/components/common/ContactDialog";
@@ -64,6 +66,7 @@ function CustomerError({
 }
 
 function CustomerDetails({ id }: { id: number }) {
+  const canDelete = useAuth().user?.name === DEMO_ADMIN_NAME;
   const [dialog, setDialog] = useState<"edit" | "delete" | null>(null);
   const navigate = useNavigate();
   const query = useCustomer(id);
@@ -113,14 +116,16 @@ function CustomerDetails({ id }: { id: number }) {
             >
               <Pencil aria-hidden="true" /> Edit customer
             </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              className="h-10 px-3"
-              onClick={() => setDialog("delete")}
-            >
-              <Trash2 aria-hidden="true" /> Delete customer
-            </Button>
+            {canDelete && (
+              <Button
+                type="button"
+                variant="destructive"
+                className="h-10 px-3"
+                onClick={() => setDialog("delete")}
+              >
+                <Trash2 aria-hidden="true" /> Delete customer
+              </Button>
+            )}
           </div>
         }
       />
@@ -178,7 +183,7 @@ function CustomerDetails({ id }: { id: number }) {
           }
         />
       )}
-      {dialog === "delete" && (
+      {canDelete && dialog === "delete" && (
         <Dialog
           open
           onOpenChange={(open) => {

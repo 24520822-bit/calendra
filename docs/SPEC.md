@@ -34,7 +34,7 @@ Manual appointment management can lead to:
 - Development duration: 7 days.
 - Development team: 1 developer.
 - Single business.
-- Single administrator role.
+- Demo administrator and staff-user accounts.
 - English user interface.
 - Synthetic demonstration data only.
 
@@ -129,13 +129,17 @@ after all MVP requirements are completed.
 
 The system shall allow administrators to:
 
-- Log in using a registered name.
+- Log in using a registered name. The seeded demo accounts are `Admin`
+  (administrator) and `Khoa` (staff user).
 - Receive a JWT session token.
 - Access protected application pages.
 - Log out of the application.
 
 Authentication is intended for demonstration only.
 Name-only login is not production-grade security.
+Only `Admin` can delete customer or staff records. Other authenticated
+demo users can use the remaining features and receive HTTP 403 if they
+call either deletion endpoint.
 
 ### FR-02: Customer Management
 
@@ -145,7 +149,7 @@ The system shall allow administrators to:
 - Create a customer.
 - View customer details.
 - Update customer information.
-- Delete customers without appointment history.
+- For `Admin`, delete customers without appointment history.
 - Search customers by name or phone number.
 - View customer appointment history.
 
@@ -158,7 +162,8 @@ The system shall allow administrators to:
 - Select staff when creating appointments.
 - Filter appointments by staff.
 
-Staff editing and deletion are outside the MVP.
+Administrators can delete staff members without appointment history.
+Staff editing is outside the MVP.
 
 ### FR-04: Appointment Management
 
@@ -182,6 +187,11 @@ Each appointment must include:
 - Status.
 
 Notes are optional.
+
+The appointment form uses searchable customer and staff comboboxes.
+Search accepts a name or phone number. Each result shows the contact
+name and masks all phone digits except the first two and last three.
+The fields sit side by side on desktop and stack on smaller screens.
 
 The system must prevent overlapping appointments
 for the same staff member.
@@ -357,6 +367,8 @@ Conflicts must return:
 - BR-012: Only valid status transitions are allowed.
 - BR-013: An appointment cannot be completed
   before its start time.
+- BR-014: Staff with appointment history cannot be deleted.
+  Both contact deletion restrictions include cancelled appointments and return HTTP 409.
 
 ### 7.4. Appointment Status
 
@@ -448,14 +460,16 @@ Pagination metadata is returned in the meta property.
 | 201  | Resource created      |
 | 400  | Invalid request       |
 | 401  | Unauthorized          |
+| 403  | Forbidden             |
 | 404  | Resource not found    |
 | 409  | Business conflict     |
 | 500  | Internal server error |
 
 ### 8.7. Validation
 
-- Customer name: 2-100 characters.
-- Phone: 8-15 digits after normalization.
+- New customer or staff name: 2-100 characters after trimming.
+  Accept Unicode letters, combining marks, digits and spaces.
+- New customer or staff phone: 8-15 digits, with no separators.
 - Appointment title: 2-150 characters.
 - Notes: maximum 1000 characters.
 - Customer and staff references must exist.

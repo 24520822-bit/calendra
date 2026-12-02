@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, UsersRound } from "lucide-react";
+import { Plus, Trash2, UsersRound } from "lucide-react";
 import { toast } from "sonner";
 
 import ContactAvatar from "@/components/common/ContactAvatar";
@@ -12,6 +12,17 @@ import {
 } from "@/components/common/DirectoryState";
 import { Button } from "@/components/ui/button";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { DEMO_ADMIN_NAME } from "@/constants/app.constants";
+import { useAuth } from "@/contexts/auth.context";
+import type { Contact } from "@/models/contact.model";
+import {
   Table,
   TableBody,
   TableCell,
@@ -19,13 +30,21 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useCreateStaff, useStaff } from "@/hooks/useStaff";
+import { useCreateStaff, useDeleteStaff, useStaff } from "@/hooks/useStaff";
 import { getApiErrorMessage } from "@/services/api";
 
 export default function StaffPage() {
+  const canDelete = useAuth().user?.name === DEMO_ADMIN_NAME;
   const [adding, setAdding] = useState(false);
+  const [deleting, setDeleting] = useState<Contact | null>(null);
   const staff = useStaff();
   const add = useCreateStaff();
+  const remove = useDeleteStaff();
+
+  function closeDelete() {
+    setDeleting(null);
+    remove.reset();
+  }
 
   function closeDialog() {
     setAdding(false);
@@ -76,6 +95,11 @@ export default function StaffPage() {
                 <TableHead className="px-4 text-slate-600 sm:px-5">
                   Phone
                 </TableHead>
+                {canDelete && (
+                  <TableHead>
+                    <span className="sr-only">Actions</span>
+                  </TableHead>
+                )}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -92,12 +116,80 @@ export default function StaffPage() {
                   <TableCell className="px-4 tabular-nums text-slate-700 sm:px-5">
                     {phone}
                   </TableCell>
+                  {canDelete && (
+                    <TableCell className="text-right">
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="icon"
+                        aria-label={`Delete ${name}`}
+                        onClick={() => setDeleting({ id, name, phone })}
+                      >
+                        <Trash2 aria-hidden="true" />
+                      </Button>
+                    </TableCell>
+                  )}
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         )}
       </section>
+
+      {canDelete && deleting && (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open && !remove.isPending) closeDelete();
+          }}
+        >
+          <DialogContent
+            className="bg-white p-6"
+            showCloseButton={!remove.isPending}
+          >
+            <DialogHeader>
+              <DialogTitle>Delete staff member?</DialogTitle>
+              <DialogDescription className="wrap-anywhere">
+                This permanently removes {deleting.name}. Staff with appointment
+                history are protected from deletion.
+              </DialogDescription>
+            </DialogHeader>
+            {remove.isError && (
+              <p role="alert" className="text-sm text-rose-700">
+                {getApiErrorMessage(
+                  remove.error,
+                  "Unable to delete the staff member.",
+                )}
+              </p>
+            )}
+            <DialogFooter className="-mx-6 -mb-6 px-6">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={remove.isPending}
+                onClick={closeDelete}
+              >
+                Keep staff member
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                disabled={remove.isPending}
+                onClick={() =>
+                  remove.mutate(deleting.id, {
+                    onSuccess: () => {
+                      closeDelete();
+                      toast.success("Staff member deleted");
+                    },
+                  })
+                }
+              >
+                {remove.isPending ? "Deleting…" : "Delete staff member"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
 
       {adding && (
         <ContactDialog

@@ -1,7 +1,6 @@
 import { useId, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, useWatch } from "react-hook-form";
-import { Link } from "react-router-dom";
+import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -17,8 +16,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useSaveAppointment } from "@/hooks/useAppointments";
-import { useCustomer, useCustomers } from "@/hooks/useCustomers";
-import { useStaff } from "@/hooks/useStaff";
 import type { Appointment } from "@/models/appointment.model";
 import {
   appointmentFormSchema,
@@ -30,6 +27,8 @@ import {
   businessInputToUtc,
   toBusinessInput,
 } from "@/utils/appointment-time";
+
+import ContactCombobox from "./ContactCombobox";
 
 function formDefaults(
   date: string,
@@ -74,11 +73,7 @@ export default function AppointmentForm({
   onSaved: (appointment: Appointment) => void;
 }) {
   const id = useId();
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
   const [defaults] = useState(() => formDefaults(date, staffId, appointment));
-  const customers = useCustomers(search.trim(), page);
-  const staff = useStaff();
   const save = useSaveAppointment(appointment?.id);
   const {
     control,
@@ -90,15 +85,6 @@ export default function AppointmentForm({
     resolver: zodResolver(appointmentFormSchema),
     defaultValues: defaults,
   });
-  const customerValue = useWatch({ control, name: "customerId" });
-  const staffValue = useWatch({ control, name: "staffId" });
-  const customerId = Number(customerValue);
-  const selected = useCustomer(customerId, customerId > 0);
-  const choices = customers.data?.data ?? [];
-  const selectedChoice =
-    customerId && !choices.some((entry) => entry.id === customerId)
-      ? customerId
-      : null;
   const action = appointment ? "Save changes" : "Create appointment";
 
   function submit(values: AppointmentFormInput) {
@@ -192,137 +178,29 @@ export default function AppointmentForm({
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="min-w-0 space-y-1.5">
-                <Label htmlFor={`${id}-search`}>Find a customer</Label>
-                <Input
-                  className="h-10"
-                  type="search"
-                  placeholder="Name or phone"
-                  id={`${id}-search`}
-                  value={search}
-                  onChange={(event) => {
-                    setSearch(event.target.value);
-                    setPage(1);
-                  }}
-                />
-                <Label htmlFor={`${id}-customerId`}>Customer</Label>
-                <select
-                  className="schedule-select"
-                  required
-                  {...fieldProps("customerId")}
-                  value={customerValue}
-                >
-                  <option value="">
-                    {customers.isPending
-                      ? "Loading customers…"
-                      : "Choose a customer"}
-                  </option>
-                  {selectedChoice && (
-                    <option value={selectedChoice}>
-                      {selected.data?.name ?? `Customer #${selectedChoice}`}
-                    </option>
-                  )}
-                  {choices.map((customer) => (
-                    <option value={customer.id} key={customer.id}>
-                      {customer.name}
-                    </option>
-                  ))}
-                </select>
-                {fieldError("customerId")}
-                {customers.isError && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      void customers.refetch();
-                    }}
-                  >
-                    Retry customers
-                  </Button>
-                )}
-                {customers.data && choices.length === 0 && (
-                  <p className="text-xs text-slate-600">
-                    {search.trim() ? (
-                      "No matching customers."
-                    ) : (
-                      <>
-                        Add a customer in{" "}
-                        <Link className="text-brand underline" to="/customers">
-                          Customers
-                        </Link>
-                        .
-                      </>
+              {(["customerId", "staffId"] as const).map((name) => (
+                <div className="min-w-0 space-y-1.5" key={name}>
+                  <Controller
+                    name={name}
+                    control={control}
+                    render={({ field }) => (
+                      <ContactCombobox
+                        kind={name === "customerId" ? "customer" : "staff"}
+                        id={`${id}-${name}`}
+                        value={field.value}
+                        inputRef={field.ref}
+                        onBlur={field.onBlur}
+                        onChange={field.onChange}
+                        invalid={Boolean(errors[name])}
+                        describedBy={
+                          errors[name] ? `${id}-${name}-error` : undefined
+                        }
+                      />
                     )}
-                  </p>
-                )}
-                {customers.data && customers.data.meta.totalPages > 1 && (
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={page === 1}
-                      onClick={() => setPage(page - 1)}
-                    >
-                      Previous
-                    </Button>
-                    <span className="text-xs text-slate-600">
-                      {page} / {customers.data.meta.totalPages}
-                    </span>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={page >= customers.data.meta.totalPages}
-                      onClick={() => setPage(page + 1)}
-                    >
-                      Next
-                    </Button>
-                  </div>
-                )}
-              </div>
-
-              <div className="min-w-0 space-y-1.5">
-                <Label htmlFor={`${id}-staffId`}>Staff member</Label>
-                <select
-                  className="schedule-select"
-                  required
-                  {...fieldProps("staffId")}
-                  value={staffValue}
-                >
-                  <option value="">
-                    {staff.isPending
-                      ? "Loading staff…"
-                      : "Choose a staff member"}
-                  </option>
-                  {(staff.data ?? []).map((member) => (
-                    <option value={member.id} key={member.id}>
-                      {member.name}
-                    </option>
-                  ))}
-                </select>
-                {fieldError("staffId")}
-                {staff.isError && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      void staff.refetch();
-                    }}
-                  >
-                    Retry staff
-                  </Button>
-                )}
-                {staff.data?.length === 0 && (
-                  <p className="text-xs text-slate-600">
-                    Add a staff member in{" "}
-                    <Link className="text-brand underline" to="/staff">
-                      Staff
-                    </Link>
-                    .
-                  </p>
-                )}
-              </div>
+                  />
+                  {fieldError(name)}
+                </div>
+              ))}
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -379,7 +257,7 @@ export default function AppointmentForm({
             >
               Close
             </Button>
-            <Button type="submit" disabled={save.isPending || staff.isPending}>
+            <Button type="submit" disabled={save.isPending}>
               {save.isPending ? "Saving…" : action}
             </Button>
           </DialogFooter>

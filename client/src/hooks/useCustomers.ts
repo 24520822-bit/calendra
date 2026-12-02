@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import { QUERY_KEYS } from "@/constants/query-keys";
 import type { CustomerInput } from "@/models/contact.model";
@@ -21,6 +26,18 @@ export function useCustomer(id: number, enabled = true) {
   return useQuery({
     queryKey: QUERY_KEYS.customer(id),
     queryFn: ({ signal }) => getCustomer(id, signal),
+    enabled,
+  });
+}
+
+export function useCustomerOptions(keyword: string, enabled: boolean) {
+  return useInfiniteQuery({
+    queryKey: [...QUERY_KEYS.customers, "options", keyword],
+    queryFn: ({ pageParam, signal }) =>
+      listCustomers(keyword, pageParam, signal),
+    initialPageParam: 1,
+    getNextPageParam: ({ meta }) =>
+      meta.page < meta.totalPages ? meta.page + 1 : undefined,
     enabled,
   });
 }

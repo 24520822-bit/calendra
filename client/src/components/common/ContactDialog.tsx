@@ -16,7 +16,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { Contact } from "@/models/contact.model";
-import { contactFormSchema } from "@/schemas/contact.schema";
+import {
+  contactFormSchema,
+  createContactFormSchema,
+} from "@/schemas/contact.schema";
 
 type FormInput = z.infer<typeof contactFormSchema>;
 
@@ -49,7 +52,9 @@ export default function ContactDialog({
     handleSubmit,
     formState: { errors },
   } = useForm<FormInput>({
-    resolver: zodResolver(contactFormSchema),
+    resolver: zodResolver(
+      contact ? contactFormSchema : createContactFormSchema,
+    ),
     defaultValues: {
       name: contact?.name ?? "",
       phone: contact?.phone ?? "",

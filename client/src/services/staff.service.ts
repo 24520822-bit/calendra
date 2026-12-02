@@ -14,3 +14,7 @@ export async function createStaff({ name, phone }: ContactInput) {
   });
   return response.data.data;
 }
+
+export async function deleteStaff(id: number) {
+  await api.delete(`/staff/${id}`);
+}
